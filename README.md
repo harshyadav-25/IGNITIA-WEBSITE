@@ -1,84 +1,157 @@
-# Ignitia
+<div align="center">
 
-Ignitia is the PSIT Kanpur fest site. Students can browse events, register, and keep their tickets here. Admins can manage the event list and download registrations.
+<h1>IGNITIA 2026</h1>
 
-The event records currently in the database are demos. Update them with confirmed names, dates, fees, and rules before sharing the site.
+<h3>Make some noise.</h3>
 
-## Get it running
+<p>The PSIT Kanpur campus fest site. Find an event, save your spot, and keep your ticket close.</p>
 
-You need Node.js 20 or newer, npm, and Docker Desktop.
+<a href="https://ignitia-website-pv0g.onrender.com"><strong>Open the live site ↗</strong></a>
 
-1. From the project folder, make your local environment file:
+<br />
+<br />
+
+<img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=111827" alt="React 18" />
+<img src="https://img.shields.io/badge/Node.js-20-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 20" />
+<img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
+<img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker ready" />
+
+<p><a href="#run-it-locally">Run locally</a> · <a href="#try-a-razorpay-test-payment">Test payments</a> · <a href="#deploy-on-render">Deployment</a></p>
+
+</div>
+
+> **Before sharing:** some event listings are demo content. Confirm the names, dates, fees, capacity, and rules first. Payments are currently set up for Razorpay test mode.
+
+## What’s inside
+
+- Browse events by category and find the one you’re after.
+- Create an account, register, and view ticket details.
+- Take paid registrations through Razorpay Checkout.
+- Give admins a place to manage events and export attendee lists.
+- Run the app and PostgreSQL together with Docker.
+
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| Frontend | React, Vite, React Router |
+| API | Node.js, Express |
+| Database | PostgreSQL |
+| Payments | Razorpay Checkout and webhooks |
+| Deployment | Docker on Render |
+
+## Run it locally
+
+You’ll need Node.js 20+, npm, and Docker Desktop.
+
+1. In the project folder, create your local environment file:
 
    ```powershell
    Copy-Item .env.example .env
    notepad .env
    ```
 
-2. In `.env`, replace `JWT_SECRET` with a random value of at least 32 characters. Set `ADMIN_EMAIL` and a private `ADMIN_PASSWORD` of at least 12 characters. Leave the Razorpay values blank if you're only trying free registration.
-3. Make sure Docker Desktop is running, then start the app and database:
+2. Set a private `JWT_SECRET` of at least 32 characters, plus `ADMIN_EMAIL` and an `ADMIN_PASSWORD` of at least 12 characters. Razorpay values can stay blank while you try free registration.
+3. Start the app and database:
 
    ```powershell
    docker compose up --build
    ```
 
-4. Open <http://localhost:3000>. Check <http://localhost:3000/health> if you want to confirm the API is up.
+4. Visit <http://localhost:3000>. The API health check is at <http://localhost:3000/health>.
 
-The first start creates the database tables and adds three demo events. The database is kept in a Docker volume, so stopping the containers won't remove accounts or registrations.
+The first run creates the tables and adds sample events. Data lives in a Docker volume, so stopping the containers won’t remove accounts or registrations. Stop with **Ctrl+C** or run `docker compose down`; avoid `docker compose down -v` unless you mean to erase the local database.
 
-To stop the app, press **Ctrl+C**. To stop it later from another terminal, run `docker compose down`. **Don't** use `docker compose down -v` unless you intend to erase the local database.
+### Hot reload
 
-## Work on the app with hot reload
-
-Use this when you're changing the code. Don't run the full Docker app at the same time; both modes use port 3000.
-
-If the full app is already running, stop just its app container first:
+Use this instead of running the full Docker app when editing the code. Both modes use port 3000 for the API.
 
 ```powershell
 docker compose stop app
-```
-
-Leave the database running, then start the dev servers:
-
-```powershell
 docker compose up -d db
 npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. The React site runs on port 5173, and Vite sends its `/api` requests to the Express server on port 3000. The database can be reached locally at `localhost:5432`.
+Open <http://localhost:5173>. Vite serves the frontend and proxies API requests to Express. The local database is available at `localhost:5432`.
 
-The local Compose database credentials are `ignitia` / `ignitia` (database name: `ignitia`). These are only for your local Docker database; they are not the website admin login.
+The local database credentials are `ignitia` / `ignitia` (database: `ignitia`). They are not the website admin login.
 
-## Accounts and admin
+## Accounts and tickets
 
-Create a student account using **Sign up** on the site. The admin account is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` whenever the server starts. Sign in with those values and choose **Admin** in the navigation.
+Create a student account with **Sign up**. The admin account is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` whenever the server starts. Sign in with those details and choose **Admin** in the navigation.
 
-From the admin page you can add or edit events, view who registered, and export an event's registrations as CSV. There is no email or SMS notification system.
+From Admin you can add or edit events, see registrations, and download a CSV. There are no email or SMS notifications.
 
-## Try a registration
+To try a free registration:
 
 1. Sign up as a student.
-2. Open **Events**, choose a free demo event, and register.
-3. Open **My tickets** to see its ticket code.
-4. Sign out and sign in with the admin credentials from `.env` to check the registration or export the CSV.
+2. Choose a free event and register.
+3. Open **My tickets** to see the ticket code.
+4. Sign in as admin to check the attendee list or download its CSV.
 
-## Razorpay test payments
+## Try a Razorpay test payment
 
-Paid events need a Razorpay **test-mode** Key ID and Key Secret. Add them to `.env`:
+Add your Razorpay **Test Mode** keys to `.env` locally, or to the Render service’s environment variables:
 
 ```env
 RAZORPAY_KEY_ID=rzp_test_...
 RAZORPAY_KEY_SECRET=your_test_key_secret
 ```
 
-Restart the app after editing `.env`. Try the paid **Arena Challenge (Demo)** event, then use a test payment method from [Razorpay's test-payment guide](https://razorpay.com/docs/payments/payments/test-card-upi-details/). Don't use live keys or real card details while testing.
+Restart the local app after changing `.env`. On the live service, save the environment variables and redeploy. In Checkout:
 
-`RAZORPAY_WEBHOOK_SECRET` is a separate value that you choose when adding a webhook in Razorpay. Local checkout verification works without it. To receive webhooks, Razorpay needs a public URL; for a deployed site, set the webhook URL to `https://your-domain/api/payments/webhook` and use the same secret in `.env` and the Razorpay dashboard.
+- For UPI, enter `success@razorpay` in the UPI ID field. Use `failure@razorpay` to simulate a failed payment.
+- If Checkout opens directly to a QR and your UPI app cannot proceed, don’t scan it with a real UPI app. Go back and choose UPI ID if available, or choose Card.
+- For a test card, Razorpay documents Visa `4100 2800 0000 1007`; use a random CVV, a future expiry date, and a random 4–10 digit OTP.
+
+These are simulated payments and work only with Test Mode keys. They do not move real money. Never enter a real card, use Live Mode keys, or enter a real UPI PIN while testing. See Razorpay’s [test UPI guide](https://razorpay.com/docs/payments/payments/test-upi-details/) and [test card guide](https://razorpay.com/docs/payments/payments/test-card-details/).
+
+After a successful test payment, check **My tickets** for the paid event and the Test Mode dashboard for the transaction.
+
+## Razorpay webhooks
+
+In the Razorpay Dashboard, open **Account & Settings → Webhooks** and add:
+
+- **URL:** `https://ignitia-website-pv0g.onrender.com/api/payments/webhook`
+- **Events:** `payment.captured` and `payment.failed`
+- **Secret:** set the same private value in Razorpay and Render as `RAZORPAY_WEBHOOK_SECRET`.
+
+Configure the webhook in Test Mode while using test keys. If you change the secret in Render, save and redeploy. After a test payment, check Razorpay’s webhook delivery history for a 2xx response. A successful checkout should also create a ticket.
+
+## Deploy on Render
+
+The live site is <https://ignitia-website-pv0g.onrender.com>. To deploy it yourself or set it up again:
+
+1. Push the project to GitHub. `.gitignore` excludes `.env`; never commit secrets.
+2. Create a Render **Postgres** database. Choose the same region as the web service; PostgreSQL 16 matches the local Docker setup. Copy its **Internal Database URL** and keep it private.
+3. Create a **Web Service** from the repository. Choose **Docker**, leave Root Directory blank, select the same region as Postgres, and set the health check path to `/health`. The `Dockerfile` handles the build and start commands.
+4. Add these variables to the web service:
+
+   ```env
+   NODE_ENV=production
+   DATABASE_URL=<Render Postgres Internal Database URL>
+   JWT_SECRET=<private random value, at least 32 characters>
+   ADMIN_EMAIL=<admin email>
+   ADMIN_PASSWORD=<private password, at least 12 characters>
+   RAZORPAY_KEY_ID=rzp_test_...
+   RAZORPAY_KEY_SECRET=<Razorpay test key secret>
+   RAZORPAY_WEBHOOK_SECRET=<private webhook secret>
+   ```
+
+   Render sets `PORT` automatically. Generate a strong `JWT_SECRET` in PowerShell:
+
+   ```powershell
+   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+   ```
+
+5. Deploy, then check `https://your-service.onrender.com/health` for `{"status":"ok"}`. The app creates its tables and admin account at startup; a fresh database is seeded with sample events.
+
+Render’s Free web services can sleep when idle, and Free Postgres databases expire after 30 days. Check the current [free plan limits](https://render.com/docs/free.md) before relying on them for an event. The local `docker-compose.yml` runs the app and database on your machine; Render uses its managed Postgres database instead.
 
 ## Check the database
 
-With the containers running, open a PostgreSQL prompt:
+With Docker running, open a PostgreSQL prompt:
 
 ```powershell
 docker compose exec db psql -U ignitia -d ignitia
@@ -94,10 +167,4 @@ JOIN events e ON e.id = r.event_id
 ORDER BY r.created_at DESC;
 ```
 
-Exit with `\q`. Event fees are stored as paise, so `4900` means ₹49.
-
-## Before deploying
-
-The app is Docker-ready, but this repository doesn't have a live deployment configured. For Render or another Docker host, use a persistent PostgreSQL database and set `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the host's environment settings. Add Razorpay credentials there if you want paid registration. Point the health check at `/health`.
-
-Before sharing a live URL, test signup, a free registration, a Razorpay test payment, the ticket page, admin access, and CSV export on that URL. Never commit `.env` or paste secrets into source files.
+Exit with `\q`. Event fees are stored in paise: `4900` means ₹49.
